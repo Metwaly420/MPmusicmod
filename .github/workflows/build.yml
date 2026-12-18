@@ -15,9 +15,15 @@ jobs:
         with:
           arch: x86
 
+      - name: Download Dear ImGui and MinHook
+        shell: cmd
+        run: |
+          git clone --depth 1 https://github.com/ocornut/imgui.git imgui
+          git clone --depth 1 https://github.com/TsudaKageyu/minhook.git minhook
+
       - name: Compile
         shell: cmd
-        run: cl /LD /O2 /EHsc /DUNICODE /D_UNICODE MaxPayneMusic.cpp /Fe:MaxPayneMusic.asi winmm.lib comctl32.lib user32.lib gdi32.lib
+        run: cl /LD /MT /O2 /EHsc /DUNICODE /D_UNICODE /I imgui /I imgui\backends /I minhook\include MaxPayneMusic.cpp imgui\imgui.cpp imgui\imgui_draw.cpp imgui\imgui_tables.cpp imgui\imgui_widgets.cpp imgui\backends\imgui_impl_win32.cpp imgui\backends\imgui_impl_dx11.cpp minhook\src\buffer.c minhook\src\hook.c minhook\src\trampoline.c minhook\src\hde\hde32.c /Fe:MaxPayneMusic.asi /link d3d11.lib dxgi.lib d3dcompiler.lib winmm.lib user32.lib gdi32.lib dwmapi.lib
 
       - name: Upload the .asi
         uses: actions/upload-artifact@v4
